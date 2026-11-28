@@ -32,7 +32,7 @@ const GALLERY_TILES = [
     { title: "Kids Shoes", image: "lsdp_kids_shoes_clean.jpg", clip: "lsdp_kids_shoes.mp4" },
     // autoLoop: plays its kickflip on its own (small, un-hovered, and on phones)
     // whenever the block is on screen — Carol asked for this 2026-11-28.
-    { title: "Skate Shoes", image: "lsdp_skate_shoes_clean.jpg", clip: "lsdp_skate_shoes.mp4", autoLoop: true },
+    { title: "Skate Shoes", image: "lsdp_skate_shoes_clean.jpg", clip: "lsdp_skate_kickflip.mp4", autoLoop: true },
     { title: "Winter Boots", image: "lsdp_winter_boots_clean.jpg", clip: "lsdp_winter_boots.mp4" },
     { title: "Motorcycle Boots", image: "lsdp_motorcycle_boots_clean.jpg", clip: "lsdp_motorcycle_boots.mp4" },
     { title: "Jogging Shoes", image: "lsdp_jogging_shoes_clean.jpg", clip: "lsdp_jogging_shoes.mp4" },
