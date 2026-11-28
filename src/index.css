@@ -238,7 +238,7 @@ h4 {
 }
 
 .cta-band img {
-  height: 90px;
+  height: 150px;
   width: auto;
   flex-shrink: 0;
 }
@@ -913,7 +913,9 @@ section {
 /* Size-value line in the mid-page buy band */
 .cta-band-text .cta-band-size {
   color: var(--accent);
-  font-weight: 600;
+  font-weight: 700;
+  font-size: clamp(1.15rem, 1.8vw, 1.35rem);
+  line-height: 1.35;
 }
 
 /* ── Holiday backdrop (seasonal; switches off by date in App.jsx) ───────────
@@ -997,5 +999,180 @@ section {
 
   #about {
     padding-top: 1.5rem;
+  }
+}
+
+/* "We mean business" price band directly under the hero (dark, gold-trimmed
+   version of .cta-band). */
+.power-band-section {
+  padding: 2rem 0 0;
+  position: relative;
+  z-index: 10;
+}
+
+.power-band-section + #about {
+  padding-top: 4rem;
+}
+
+.cta-band.power-band {
+  margin-top: 0;
+  padding: 2rem 2.5rem;
+  background: linear-gradient(135deg, #0f1c25 0%, #1b3140 100%);
+  border: 2px solid #d4af37;
+  border-radius: 1.25rem;
+  box-shadow: 0 18px 40px rgba(18, 31, 40, 0.35), inset 0 0 0 1px rgba(255, 255, 255, 0.06);
+  color: #fff;
+}
+
+.power-band img {
+  height: 190px;
+  filter: drop-shadow(0 8px 16px rgba(0, 0, 0, 0.45));
+}
+
+.power-band .cta-band-text strong {
+  font-size: clamp(1.8rem, 3.2vw, 2.6rem);
+  line-height: 1.15;
+  color: #fff;
+}
+
+.power-band .cta-band-text strong em {
+  font-style: normal;
+  color: #f0c94a;
+}
+
+.power-band .cta-band-text span {
+  color: rgba(255, 255, 255, 0.82);
+}
+
+/* Banner bottle: hover/tap sprays a fan of droplets from the nozzle
+   (BannerBottle in App.jsx). Nozzle = 80.6% across, 3.6% down the photo. */
+.banner-bottle {
+  position: relative;
+  display: inline-block;
+  flex-shrink: 0;
+  line-height: 0;
+  cursor: pointer;
+}
+
+.banner-mist {
+  position: absolute;
+  left: 80.6%;
+  top: 3.6%;
+  width: 0;
+  height: 0;
+  pointer-events: none;
+  z-index: 2;
+}
+
+.banner-mist i {
+  position: absolute;
+  left: 0;
+  top: 0;
+  border-radius: 50%;
+  background: rgba(255, 255, 255, 0.95);
+  box-shadow: 0 0 2px rgba(20, 70, 100, 0.55);
+  opacity: 0;
+  animation: banner-mist 0.95s ease-out forwards;
+}
+
+@keyframes banner-mist {
+  0%   { transform: translate(0, 0) scale(0.6); opacity: 0; }
+  10%  { opacity: 1; }
+  55%  { transform: translate(var(--dx), var(--dy)) scale(1); opacity: 0.9; }
+  100% { transform: translate(calc(var(--dx) * 1.15), calc(var(--dy) + 28px)) scale(0.8); opacity: 0; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .banner-mist { display: none; }
+}
+
+/* Per-ounce line in the light "A Closer Look" buy band */
+.cta-band-text .cta-band-peroz {
+  display: inline-block;
+  align-self: flex-start;
+  margin: 0.35rem 0 0.25rem;
+  padding: 0.45rem 0.9rem;
+  border: 1px solid rgba(46, 139, 87, 0.45);
+  border-radius: 0.6rem;
+  background: rgba(46, 139, 87, 0.08);
+  color: var(--text-dark);
+  font-size: 1.05rem;
+}
+
+.cta-band-text .cta-band-peroz b {
+  color: var(--accent);
+  font-size: 1.2em;
+}
+
+@media (max-width: 640px) {
+  .cta-band-text .cta-band-peroz {
+    align-self: center;
+  }
+}
+
+.power-band .cta-band-text .power-band-peroz {
+  display: inline-block;
+  align-self: flex-start;
+  margin: 0.35rem 0 0.25rem;
+  padding: 0.45rem 0.9rem;
+  border: 1px solid rgba(240, 201, 74, 0.6);
+  border-radius: 0.6rem;
+  background: rgba(240, 201, 74, 0.1);
+  color: #fff;
+  font-size: 1.05rem;
+}
+
+.power-band .cta-band-text .power-band-peroz b {
+  color: #f0c94a;
+  font-size: 1.2em;
+}
+
+@media (max-width: 640px) {
+  .power-band .cta-band-text .power-band-peroz {
+    align-self: center;
+  }
+}
+
+.power-band .cta-band-text .cta-band-size {
+  color: #7fd3a1;
+}
+
+.power-band .cta-band-text .power-band-kicker {
+  font-size: 0.8rem;
+  font-weight: 700;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+  color: #d4af37;
+}
+
+.power-band .btn-primary {
+  padding: 1.1rem 2.4rem;
+  font-size: 1.1rem;
+  white-space: nowrap;
+  background: linear-gradient(135deg, #f0c94a 0%, #d4af37 100%);
+  color: #0f1c25;
+  font-weight: 800;
+  border: none;
+  box-shadow: 0 8px 22px rgba(212, 175, 55, 0.4);
+}
+
+.power-band .btn-primary:hover {
+  background: linear-gradient(135deg, #ffd95e 0%, #e0bb42 100%);
+  color: #0f1c25;
+}
+
+@media (max-width: 968px) {
+  .power-band-section + #about {
+    padding-top: 2rem;
+  }
+}
+
+@media (max-width: 640px) {
+  .cta-band.power-band {
+    padding: 1.75rem 1.25rem;
+  }
+
+  .power-band img {
+    height: 160px;
   }
 }

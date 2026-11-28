@@ -117,6 +117,15 @@ function playPsst() {
   hiss.stop(s0 + dur)
 }
 
+// Used by the price-banner bottles in App.jsx. If the visitor's click is what
+// unlocks audio, resume first so that very first click is not silent.
+export function sprayPsst() {
+  const ctx = getAudio()
+  if (!ctx) return
+  if (ctx.state === 'running') playPsst()
+  else if (ctx.resume) ctx.resume().then(playPsst).catch(() => {})
+}
+
 function SprayMist({ puffRef }) {
   const pointsRef = useRef()
   const tex = useMemo(

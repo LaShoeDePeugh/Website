@@ -1,5 +1,5 @@
 import React, { useState, useEffect, useRef } from 'react'
-import Scene from './Scene'
+import Scene, { sprayPsst } from './Scene'
 import { CheckCircle, ShieldCheck, Zap, Lock, Mail } from 'lucide-react'
 import { motion } from 'framer-motion'
 import HCaptcha from '@hcaptcha/react-hcaptcha'
@@ -30,7 +30,9 @@ const GALLERY_TILES = [
     { title: "Hiking Boots", image: "lsdp_work_boots_clean.jpg", clip: "lsdp_work_boots.mp4" },
     { title: "House Slippers", image: "lsdp_slippers_clean.jpg", clip: "lsdp_slippers.mp4" },
     { title: "Kids Shoes", image: "lsdp_kids_shoes_clean.jpg", clip: "lsdp_kids_shoes.mp4" },
-    { title: "Skate Shoes", image: "lsdp_skate_shoes_clean.jpg", clip: "lsdp_skate_shoes.mp4" },
+    // autoLoop: plays its kickflip on its own (small, un-hovered, and on phones)
+    // whenever the block is on screen — Carol asked for this 2026-11-28.
+    { title: "Skate Shoes", image: "lsdp_skate_shoes_clean.jpg", clip: "lsdp_skate_shoes.mp4", autoLoop: true },
     { title: "Winter Boots", image: "lsdp_winter_boots_clean.jpg", clip: "lsdp_winter_boots.mp4" },
     { title: "Motorcycle Boots", image: "lsdp_motorcycle_boots_clean.jpg", clip: "lsdp_motorcycle_boots.mp4" },
     { title: "Jogging Shoes", image: "lsdp_jogging_shoes_clean.jpg", clip: "lsdp_jogging_shoes.mp4" },
@@ -39,15 +41,31 @@ const GALLERY_TILES = [
 const prefersReducedMotion = () => window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
 // One block in the grid.
-const GalleryTile = ({ title, image, clip, onOpen }) => {
+const GalleryTile = ({ title, image, clip, autoLoop, onOpen }) => {
     const videoRef = useRef(null);
+    const tileRef = useRef(null);
     const [playing, setPlaying] = useState(false);
 
+    // Auto-looping tiles play whenever they're on screen and pause off screen.
+    useEffect(() => {
+        if (!autoLoop || !clip || prefersReducedMotion() || !('IntersectionObserver' in window)) return;
+        const v = videoRef.current, el = tileRef.current;
+        if (!v || !el) return;
+        const io = new IntersectionObserver(([entry]) => {
+            if (entry.isIntersecting) v.play().catch(() => {});
+            else v.pause();
+        }, { threshold: 0.25 });
+        io.observe(el);
+        return () => io.disconnect();
+    }, [autoLoop, clip]);
+
     const start = () => {
+        if (autoLoop) return; // already playing on its own
         if (!videoRef.current || prefersReducedMotion() || window.matchMedia('(hover: none)').matches) return;
         videoRef.current.play().catch(() => {});
     };
     const stop = () => {
+        if (autoLoop) return; // keep looping when the mouse leaves
         if (!videoRef.current) return;
         videoRef.current.pause();
         videoRef.current.currentTime = 0;
@@ -57,6 +75,7 @@ const GalleryTile = ({ title, image, clip, onOpen }) => {
 
     return (
         <div
+            ref={tileRef}
             className="gallery-item glass-card"
             role="button"
             tabIndex={0}
@@ -180,6 +199,84 @@ const unitPriceFor = (q) => (q >= 9 ? 11.59 : q >= 2 ? 12.99 : BOTTLE_PRICE);
 // is the source of truth for what's actually charged).
 const shippingFor = (q) => (q >= 5 ? 0 : q >= 3 ? 1.95 : q === 2 ? 3.95 : 5.95);
 const usd = (n) => `$${n.toFixed(2)}`;
+
+// Price-banner bottle: hover or tap it and it "sprays" — a quick fan of mist
+// droplets from the nozzle plus the same psst sound as the hero bottle.
+// The nozzle sits at ~80.6% across / 3.6% down the bottle photo (same image as
+// the hero), and the spray goes to the RIGHT, like the hero bottle.
+const BANNER_DROPS = Array.from({ length: 26 }, (_, i) => {
+    const angle = ((((i * 7) % 26) / 25) - 0.5) * 34 * (Math.PI / 180); // ±17° fan, like the hero
+    const dist = 40 + ((i * 37) % 70);                                    // 40–110px
+    return {
+        dx: Math.cos(angle) * dist,
+        dy: Math.sin(angle) * dist,
+        size: 3 + (i % 3),
+        delay: (i % 5) * 0.025,
+    };
+});
+
+// Any bottle photo that sprays on hover/tap. `nozzle` = [x, y] as fractions of
+// the photo; `reach` scales how far the mist flies (bigger photo → longer spray).
+// The mist is placed from the image's real drawn area, so it still lands on the
+// nozzle when the photo is letterboxed by object-fit: contain.
+function SprayBottle({ src, alt = '', imgStyle, wrapStyle, nozzle = [0.806, 0.036], reach = 1, label = 'Spray bottle — hover or tap to spray' }) {
+    const [puff, setPuff] = useState(null);
+    const last = useRef(0);
+    const wrapRef = useRef(null);
+    const imgRef = useRef(null);
+    // Hover: 1.2s cooldown, same as the hero bottle. Click: a short gap only, so a
+    // click right after a hover still sprays (with sound), but a phone tap — which
+    // fires a hover and a click together — doesn't double up.
+    const spray = (gap) => {
+        const now = Date.now();
+        if (now - last.current < gap) return;
+        last.current = now;
+        const img = imgRef.current, wrap = wrapRef.current;
+        if (img && wrap && img.naturalWidth) {
+            const r = img.getBoundingClientRect(), w = wrap.getBoundingClientRect();
+            const s = Math.min(r.width / img.naturalWidth, r.height / img.naturalHeight);
+            const dw = img.naturalWidth * s, dh = img.naturalHeight * s;
+            const x = r.left - w.left + (r.width - dw) / 2 + nozzle[0] * dw;
+            const y = r.top - w.top + (r.height - dh) / 2 + nozzle[1] * dh;
+            setPuff((p) => ({ n: (p ? p.n : 0) + 1, x, y }));
+        }
+        sprayPsst();
+    };
+    return (
+        <span
+            ref={wrapRef}
+            className="banner-bottle"
+            style={wrapStyle}
+            onMouseEnter={() => spray(1200)}
+            onClick={() => spray(350)}
+            role="img"
+            aria-label={label}
+        >
+            <img ref={imgRef} src={src} alt={alt} aria-hidden={alt ? undefined : 'true'} style={imgStyle} loading="lazy" />
+            {puff && (
+                <span className="banner-mist" key={puff.n} style={{ left: puff.x, top: puff.y }} aria-hidden="true">
+                    {BANNER_DROPS.map((d, i) => (
+                        <i
+                            key={i}
+                            style={{
+                                '--dx': `${d.dx * reach}px`,
+                                '--dy': `${d.dy * reach}px`,
+                                width: d.size * Math.sqrt(reach),
+                                height: d.size * Math.sqrt(reach),
+                                animationDelay: `${d.delay}s`,
+                            }}
+                        />
+                    ))}
+                </span>
+            )}
+        </span>
+    );
+}
+
+const BannerBottle = () => <SprayBottle src="/assets/bottle_thumb.webp" />;
+
+const BOTTLE_OZ = 8; // bottle size, for the per-ounce price line
+const perOz = (price) => usd(price / BOTTLE_OZ);
 
 // ── Retail checkout: Clover Hosted Checkout via the Cloudflare Worker ──
 const BuyWidget = ({ onBulk }) => {
@@ -617,6 +714,31 @@ function App() {
                 </div>
             </section>
 
+            {/* Bold price band right under the hero — a stronger copy of the
+                "A Closer Look" buy band. Same facts/prices, darker "we mean business" look. */}
+            <section className="power-band-section">
+                <div className="container">
+                    <FadeIn>
+                        <div className="cta-band power-band">
+                            <BannerBottle />
+                            <div className="cta-band-text">
+                                <span className="power-band-kicker">Serious freshness. Honest price.</span>
+                                <strong>Starting at <em>{usd(BOTTLE_PRICE)}</em></strong>
+                                <span className="cta-band-size">Our 8 oz bottle is twice the size of 4 oz competitor sprays, at about the same price.</span>
+                                <span>As low as {usd(unitPriceFor(9))} a bottle when you stock up · Free shipping on 5+</span>
+                                {/* Per-ounce math: $14.99 / 8 oz and $11.59 / 8 oz. "About half" is vs
+                                    4 oz natural mint sprays at ~$14-15 (~$3.50-3.75/oz), checked 2026-11-11. */}
+                                <span className="power-band-peroz">
+                                    Only <b>{perOz(BOTTLE_PRICE)}</b> per ounce — as low as <b>{perOz(unitPriceFor(9))}</b>/oz when you stock up.
+                                    That's about half the per-ounce price of typical 4 oz sprays.
+                                </span>
+                            </div>
+                            <a href="#notify" className="btn btn-primary">Buy Now</a>
+                        </div>
+                    </FadeIn>
+                </div>
+            </section>
+
             {/* Value Proposition */}
             <section id="about" style={{ position: 'relative', zIndex: 10 }}>
                 <div className="container">
@@ -734,7 +856,16 @@ function App() {
                     <div className="showcase-grid">
                         <FadeIn>
                             <div className="glass-card" style={{ padding: '1.5rem', display: 'flex', justifyContent: 'center', alignItems: 'center', height: '100%' }}>
-                                <img src="/assets/bottle_front.webp" alt="La Shoe de Peugh Shoe &amp; Foot Deodorizing Spray bottle, front label" style={{ width: '100%', height: 'clamp(400px, 46vw, 620px)', objectFit: 'contain', filter: 'drop-shadow(0 10px 20px rgba(0,0,0,0.15))' }} loading="lazy" />
+                                {/* Nozzle = right face of the square cap, ~81% across / 3.1% down this photo. */}
+                                <SprayBottle
+                                    src="/assets/bottle_front.webp"
+                                    alt="La Shoe de Peugh Shoe &amp; Foot Deodorizing Spray bottle, front label"
+                                    label="La Shoe de Peugh Shoe & Foot Deodorizing Spray bottle — hover or tap to spray"
+                                    nozzle={[0.81, 0.031]}
+                                    reach={2}
+                                    wrapStyle={{ display: 'block', width: '100%' }}
+                                    imgStyle={{ width: '100%', height: 'clamp(400px, 46vw, 620px)', objectFit: 'contain', filter: 'drop-shadow(0 10px 20px rgba(0,0,0,0.15))' }}
+                                />
                             </div>
                         </FadeIn>
                         <FadeIn delay={0.1}>
@@ -750,7 +881,7 @@ function App() {
                     {/* Mid-page buy moment, so the price isn't only at the very bottom */}
                     <FadeIn>
                         <div className="glass-card cta-band">
-                            <img src="/assets/bottle_thumb.webp" alt="" aria-hidden="true" loading="lazy" />
+                            <BannerBottle />
                             <div className="cta-band-text">
                                 <strong>Starting at {usd(BOTTLE_PRICE)}</strong>
                                 {/* Comparison is to 4 oz natural mint sprays (~$14-15: Rocket Pure, GIDDY,
@@ -758,6 +889,10 @@ function App() {
                                     (Gold Standard 6 oz, Pura D'Or 8 oz), so keep the "4 oz" qualifier. */}
                                 <span className="cta-band-size">Our 8 oz bottle is twice the size of 4 oz competitor sprays, at about the same price.</span>
                                 <span>As low as {usd(unitPriceFor(9))} a bottle when you stock up · Free shipping on 5+</span>
+                                <span className="cta-band-peroz">
+                                    Only <b>{perOz(BOTTLE_PRICE)}</b> per ounce — as low as <b>{perOz(unitPriceFor(9))}</b>/oz when you stock up.
+                                    That's about half the per-ounce price of typical 4 oz sprays.
+                                </span>
                             </div>
                             <a href="#notify" className="btn btn-primary">Buy Now</a>
                         </div>
