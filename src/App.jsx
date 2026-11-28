@@ -25,17 +25,17 @@ const FadeIn = ({ children, delay = 0 }) => {
 // prev/next arrows and Esc/backdrop to close. Phones have no hover, so there a
 // tap goes straight to the lightbox. Clips only download once they first play.
 const GALLERY_TILES = [
-    { title: "Gym Shoes", image: "lsdp_gym_shoes_clean.jpg", clip: "lsdp_gym_shoes.mp4" },
+    { title: "Gym Shoes", image: "lsdp_gym_lift_orange.jpg", clip: "lsdp_gym_lift_orange.mp4" },
     { title: "Dress Shoes", image: "lsdp_office_shoes_clean.jpg", clip: "lsdp_office_shoes.mp4" },
-    { title: "Hiking Boots", image: "lsdp_work_boots_clean.jpg", clip: "lsdp_work_boots.mp4" },
-    { title: "House Slippers", image: "lsdp_slippers_clean.jpg", clip: "lsdp_slippers.mp4" },
-    { title: "Kids Shoes", image: "lsdp_kids_shoes_clean.jpg", clip: "lsdp_kids_shoes.mp4" },
+    { title: "Hiking Boots", image: "lsdp_hiking_dog.jpg", clip: "lsdp_hiking_dog.mp4" },
+    { title: "House Slippers", image: "lsdp_slippers_armchairs.jpg", clip: "lsdp_slippers_armchairs.mp4" },
+    { title: "Kids Shoes", image: "lsdp_kids_playground.jpg", clip: "lsdp_kids_onplayground.mp4" },
     // autoLoop: plays its kickflip on its own (small, un-hovered, and on phones)
     // whenever the block is on screen — Carol asked for this 2026-11-28.
     { title: "Skate Shoes", image: "lsdp_skate_shoes_clean.jpg", clip: "lsdp_skate_kickflip.mp4", autoLoop: true },
-    { title: "Winter Boots", image: "lsdp_winter_boots_clean.jpg", clip: "lsdp_winter_boots.mp4" },
-    { title: "Motorcycle Boots", image: "lsdp_motorcycle_boots_clean.jpg", clip: "lsdp_motorcycle_boots.mp4" },
-    { title: "Jogging Shoes", image: "lsdp_jogging_shoes_clean.jpg", clip: "lsdp_jogging_shoes.mp4" },
+    { title: "Winter Boots", image: "lsdp_winter_building.jpg", clip: "lsdp_winter_snowman_face.mp4" },
+    { title: "Motorcycle Boots", image: "lsdp_moto_ponytail.jpg", clip: "lsdp_moto_ponytail.mp4" },
+    { title: "Jogging Shoes", image: "lsdp_jogging_lane.jpg", clip: "lsdp_jogging_lane.mp4" },
 ];
 
 const prefersReducedMotion = () => window.matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -813,8 +813,8 @@ function App() {
                                 <div style={{ background: 'rgba(255, 193, 7, 0.12)', padding: '1rem', borderRadius: '1rem', display: 'inline-block', marginBottom: '1.5rem' }}>
                                     <Lock size={32} color="#ffc107" />
                                 </div>
-                                <h3 style={{ fontSize: '1.5rem', marginBottom: '1rem' }}>Locking Spray Nozzle</h3>
-                                <p style={{ color: 'var(--text-light)' }}>Designed for athletes, professionals, and anyone on the go. Features a locking spray nozzle perfect for travel and toss-and-go convenience.</p>
+                                <h3 style={{ fontSize: '1.5rem', marginBottom: '1rem' }}>Trigger-Lock Spray Nozzle</h3>
+                                <p style={{ color: 'var(--text-light)' }}>Designed for athletes, professionals, and anyone on the go. The trigger locks so it won't spray by accident — just toss it in your gym bag, suitcase, or car and go. Unlock the trigger for a quick, fine mist whenever you need it.</p>
                             </div>
                         </FadeIn>
                         <FadeIn delay={0.4}>
