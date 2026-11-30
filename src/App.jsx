@@ -873,7 +873,7 @@ function App() {
                                 {/* The artwork carries its own white ground, so rounding it and
                                     floating it on a shadow makes that read as the printed label
                                     itself rather than a white rectangle pasted on the glass. */}
-                                <img src="/assets/label_full.png" alt="The full product label: a non-medicated deodorizing mist spray. Contains natural ingredients, no residue build-up, natural fragrance, no chemicals, safe for fabrics, natural deodorizer. Ingredients: distilled water, alcohol-free steam-distilled witch hazel, 100% pure and natural peppermint essential oil steam-distilled from the leaf, calcium bentonite. Net weight 8 oz. Made in the USA." style={{ width: '100%', height: 'auto', objectFit: 'contain', borderRadius: '0.75rem', boxShadow: '0 12px 32px rgba(18, 31, 40, 0.16)' }} loading="lazy" />
+                                <img src="/assets/label_full.png" alt="The full product label: a non-medicated deodorizing mist spray. Contains natural ingredients, no residue build-up, natural fragrance, safe for fabrics, natural deodorizer, trigger-lock spray nozzle. Directions: spray 2-3 mists inside each shoe after wear; mist feet before socks and shoes. Ingredients: distilled water, alcohol-free steam-distilled witch hazel, 100% pure and natural peppermint essential oil steam-distilled from the leaf, calcium bentonite. Net weight 8 oz. Made in the USA." style={{ width: '100%', height: 'auto', objectFit: 'contain', borderRadius: '0.75rem', boxShadow: '0 12px 32px rgba(18, 31, 40, 0.16)' }} loading="lazy" />
                             </div>
                         </FadeIn>
                     </div>
