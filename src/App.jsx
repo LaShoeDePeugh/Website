@@ -641,7 +641,7 @@ const HolidayBackdrop = () => {
 function App() {
     return (
         <div className="app">
-            <HolidayBackdrop />
+            {/* <HolidayBackdrop /> — snow background turned off at Carol's request 2026-11-29 */}
             {/* Premium Navigation */}
             <nav className="navbar">
                 <VisitorCounter />
