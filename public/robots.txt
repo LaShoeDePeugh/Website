@@ -1,0 +1,6 @@
+User-agent: *
+Allow: /
+Disallow: /thank-you.html
+Disallow: /payment-failed.html
+
+Sitemap: https://lashoedepeugh.com/sitemap.xml
